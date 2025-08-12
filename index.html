@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Black Canvas — Deposit & Duck</title>
+<style>
+  :root {
+    --bg: #000;
+    --red: #ff2b2b;
+    --white: #ffffff;
+    --green: #28a745;
+    --yellow: #ffeb3b;
+    --orange: #ff9800;
+  }
+  html,body{height:100%;margin:0}
+  body {
+    background:var(--bg);
+    color:var(--white);
+    font-family: system-ui, sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .canvas {
+    width:100vw;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    text-align:center;
+  }
+  /* Start Button */
+  .start-btn {
+    --size:120px;
+    width:var(--size);
+    height:var(--size);
+    border-radius:50%;
+    background: linear-gradient(180deg, var(--red), #c11717);
+    border:4px solid var(--white);
+    color:var(--white);
+    font-weight:800;
+    font-size:1.05rem;
+    cursor:pointer;
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100%{transform:translateY(0) scale(1);}
+    50%{transform:translateY(-6px) scale(1.03);}
+  }
+  /* Deposit Screen */
+  .deposit-screen {
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    max-width:90%;
+  }
+  .address {
+    padding:8px;
+    background:#222;
+    border:1px solid #444;
+    border-radius:6px;
+    font-family:monospace;
+    font-weight:bold;
+    color: #00f7ff;
+    text-shadow: 
+        0 0 5px #00f7ff,
+        0 0 10px #00f7ff,
+        0 0 20px #00f7ff,
+        0 0 40px #00c4ff,
+        0 0 80px #00c4ff;
+    text-align:center;
+    display:inline-block;
+  }
+  .copy-btn {
+    background:#444;
+    border:none;
+    color:var(--white);
+    padding:8px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:600;
+    animation:popUpDown 1.2s ease-in-out infinite;
+  }
+  .copy-btn:hover { background:#555; }
+  .instruction {
+    font-weight:bold;
+    animation:popUpDown 1.2s ease-in-out infinite;
+  }
+  @keyframes popUpDown {
+    0%,100% { transform:translateY(0) scale(1); }
+    50% { transform:translateY(-6px) scale(1.05); }
+  }
+  .ok-btn {
+    --size:100px;
+    width:var(--size);
+    height:var(--size);
+    border-radius:50%;
+    background: linear-gradient(180deg, var(--green), #1d7d34);
+    border:4px solid var(--white);
+    color:var(--white);
+    font-weight:800;
+    font-size:1rem;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+  /* Duck Screen */
+  .duck-screen {
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    gap:20px;
+  }
+  .duck-title {
+    font-weight:bold;
+    font-size:1.2rem;
+    animation:popUpDown 1.2s ease-in-out infinite;
+  }
+  /* Result Screen */
+  .result-screen {
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    gap:16px;
+  }
+  .try-again-btn {
+    background: var(--orange);
+    border:none;
+    padding:10px 20px;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+    color:var(--white);
+    font-size:1rem;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <!-- Start -->
+  <button id="startBtn" class="start-btn">Start</button>
+
+  <!-- Deposit -->
+  <div id="depositScreen" class="deposit-screen">
+    <div style="font-size:1.1rem;font-weight:bold;">
+      Deposit 0.006 Litecoin on this address to start playing
+    </div>
+    <span id="ltcAddress" class="address">MRfdnrrt7AbE4AAuZ9bbS14KB5uBRbFjqz</span>
+    <button id="copyBtn" class="copy-btn">Copy address</button>
+    <div class="instruction">
+      After deposit click on OK button below.
+    </div>
+    <button id="okBtn" class="ok-btn">OK</button>
+  </div>
+
+  <!-- Duck Stage -->
+  <div id="duckScreen" class="duck-screen">
+    <div class="duck-title">Click to win or lose</div>
+    <img id="duckImg" 
+         src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgsZpyGUC-q6B88ja5VFFQgLGftAZiX4IN6mVdtJs6AOf8hUMk3Fjc_PvvLZU6co-fm-v1wPClQX3_To1NCG3U7SwQ2iZxxkhQ535QnySisfyghviB7y7g1m0mjhVRpejoaEglGWhgx5i3rmFd-U_wfHYQUhqU36fPnXQUbpaAsjoHClTFOAl0zatw3894/s320/1754975326678.png" 
+         width="320" height="294" alt="Yellow Duck" />
+  </div>
+
+  <!-- Result Stage -->
+  <div id="resultScreen" class="result-screen">
+    <div id="resultMessage">You lose this time</div>
+    <button id="tryAgainBtn" class="try-again-btn">Try again?</button>
+  </div>
+</div>
+
+<script>
+const startBtn = document.getElementById('startBtn');
+const depositScreen = document.getElementById('depositScreen');
+const copyBtn = document.getElementById('copyBtn');
+const ltcAddress = document.getElementById('ltcAddress');
+const okBtn = document.getElementById('okBtn');
+const duckScreen = document.getElementById('duckScreen');
+const duckImg = document.getElementById('duckImg');
+const resultScreen = document.getElementById('resultScreen');
+const resultMessage = document.getElementById('resultMessage');
+const tryAgainBtn = document.getElementById('tryAgainBtn');
+
+startBtn.addEventListener('click', () => {
+  startBtn.style.display = 'none';
+  depositScreen.style.display = 'flex';
+});
+
+copyBtn.addEventListener('click', () => {
+  const textToCopy = ltcAddress.textContent.trim();
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(textToCopy).then(() => {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => copyBtn.textContent = 'Copy address', 1500);
+    }).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+  function fallbackCopy() {
+    const textarea = document.createElement('textarea');
+    textarea.value = textToCopy;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      copyBtn.textContent = 'Copied!';
+    } catch (err) {
+      alert('Copy failed, please copy manually.');
+    }
+    document.body.removeChild(textarea);
+    setTimeout(() => copyBtn.textContent = 'Copy address', 1500);
+  }
+});
+
+okBtn.addEventListener('click', () => {
+  depositScreen.style.display = 'none';
+  duckScreen.style.display = 'flex';
+  duckImg.style.pointerEvents = 'auto';
+});
+
+duckImg.addEventListener('click', () => {
+  let count = 123;
+  resultMessage.textContent = 'Counting...';
+  duckImg.style.pointerEvents = 'none';
+  const interval = setInterval(() => {
+    count--;
+    if (count <= 0) {
+      clearInterval(interval);
+      duckScreen.style.display = 'none';
+      resultMessage.textContent = 'You lose this time';
+      resultScreen.style.display = 'flex';
+    }
+  }, 10);
+});
+
+tryAgainBtn.addEventListener('click', () => {
+  resultScreen.style.display = 'none';
+  depositScreen.style.display = 'flex';
+});
+</script>
+</body>
+</html>
